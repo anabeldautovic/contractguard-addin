@@ -1,1 +1,14 @@
+# Personal notes and working files (kept locally, not published)
 CLAUDE.md
+demo-notes.md
+undefined/
+.claude/
+
+# Editor and system files
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Word temporary files
+~$*
