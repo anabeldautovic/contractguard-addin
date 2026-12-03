@@ -27,7 +27,7 @@
   let busy = false;
   let uploaded = null;   // {name, base}: an earlier round the lawyer uploaded to compare with
   let used = null;       // what the last review compared with: {name, short, base, kind: "template" | "upload", m}
-  const baseWord = () => (used && used.kind === "upload" ? "the previous round's" : "OMV's standard");
+  const baseWord = () => (used && used.kind === "upload" ? "the previous round's" : "the standard");
 
   function status(msg, isErr) { const s = $("status"); s.textContent = msg; s.className = isErr ? "err" : ""; }
 
@@ -171,7 +171,7 @@
     for (const r of CG.RULES) {
       const used = review ? review.findings.map((f, i) => ({ f, i })).filter((x) => x.f.rule === r || x.f.matched === r) : [];
       h += `<div class="rule${r.id === currentRule ? " cur" : ""}" data-id="${r.id}"><div class="rid">${esc(r.id)} <span>· ${esc(r.source.replace("OMV GPC Jan 2026, ", ""))}</span> <span class="kind ${r.kind}">${r.kind === "hard" ? "Hard check" : "Playbook"}</span></div>`;
-      h += `<div class="rstd"><b>OMV position:</b> ${esc(r.standard)}</div><ul>` + CG.OUTCOMES[r.id].map((o) => `<li>${esc(o)}</li>`).join("") + `</ul>`;
+      h += `<div class="rstd"><b>Standard position:</b> ${esc(r.standard)}</div><ul>` + CG.OUTCOMES[r.id].map((o) => `<li>${esc(o)}</li>`).join("") + `</ul>`;
       h += `<a href="${ruleChangeMail(r)}" class="sugg" data-id="${r.id}" target="_blank" rel="noopener">✎ Suggest a change to this rule</a>`;
       if (used.length) h += `<div class="used">In this contract: ` + used.map((x) => `<a href="#" class="tochange" data-i="${x.i}">${esc((x.f.c || x.f.b).num)}. ${esc(x.f.head)} → ${esc(CG.suggestion(x.f))}</a>`).join(", ") + `</div>`;
       h += `</div>`;
@@ -204,7 +204,7 @@
   }
 
   function ruleChangeMail(r) {
-    const body = `Suggested change to a ContractGuard rule\n\nRule: ${r.id} (${r.source})\nOMV position today: ${r.standard}\nWhat it does today:\n` +
+    const body = `Suggested change to a ContractGuard rule\n\nRule: ${r.id} (${r.source})\nStandard position today: ${r.standard}\nWhat it does today:\n` +
       CG.OUTCOMES[r.id].map((o) => `- ${o}`).join("\n") + `\n\nWhat should change:\n\nWhy:\n\nExample contract: ${docName()}\n`;
     return mailto(CG.RULEBOOK_OWNER.email, `ContractGuard: suggested change to rule ${r.id}`, body);
   }
@@ -354,10 +354,10 @@
     return r;
   }
 
-  // Paragraphs of the supplier's clause that differ from OMV's text.
+  // Paragraphs of the supplier's clause that differ from the template.
   function changedParaIdx(c, f) {
-    const omv = new Set(f.b ? f.b.paras : []);
-    return c.bodyIdx.filter((_, k) => !omv.has(c.paras[k]));
+    const std = new Set(f.b ? f.b.paras : []);
+    return c.bodyIdx.filter((_, k) => !std.has(c.paras[k]));
   }
 
   // Where a comment goes: only the changed text, not the whole clause.
@@ -411,8 +411,8 @@
       const b = chooseBaseline(cp), m = b.m;
       if (!m.ok) {
         const found = Math.round(m.share * b.base.length);
-        status("Stopped: this doesn't look like it's based on " + (b.kind === "upload" ? "the uploaded file." : "an OMV template."), true);
-        $("result").innerHTML = `<div class="summary stop"><b>This doesn't look like it's based on ${b.kind === "upload" ? "the uploaded previous round" : b.auto ? "any of OMV's templates" : esc(b.name)}.</b>
+        status("Stopped: this doesn't look like it's based on " + (b.kind === "upload" ? "the uploaded file." : "a known template."), true);
+        $("result").innerHTML = `<div class="summary stop"><b>This doesn't look like it's based on ${b.kind === "upload" ? "the uploaded previous round" : b.auto ? "any of the templates" : esc(b.name)}.</b>
           ${b.auto ? "Closest is " + esc(b.short) + ": only" : "Only"} ${found} of ${b.base.length} clauses were found, and their wording is ${Math.round(m.avg * 100)}% similar.
           The supplier may have sent its own terms, or a different template. ContractGuard stops here instead of flagging every line: please review this contract by hand.</div>`;
         review = null; decisions = []; renderRules(); showTab("changes");
@@ -423,7 +423,7 @@
 
       status(`Comparing with ${b.short}…`);
       const R = CG.review(b.base, cp);
-      R.findings.forEach((f) => (f.label = b.kind === "upload" ? "Previous round" : "OMV"));
+      R.findings.forEach((f) => (f.label = b.kind === "upload" ? "Previous round" : "Template"));
 
       // First find the supplier's added words, then put each comment on just the changed text.
       const found = R.findings.map((f) => (f.c ? findAdded(paras, f.c, f) : []));
@@ -523,20 +523,20 @@
       }
 
       else if (k === "reject") {
-        // Put OMV's wording back as tracked changes, then set Track Changes back to how the lawyer had it.
+        // Put the template wording back as tracked changes, then set Track Changes back to how the lawyer had it.
         ctx.document.load("changeTrackingMode");
         await ctx.sync();
         const before = ctx.document.changeTrackingMode;
         ctx.document.changeTrackingMode = Word.ChangeTrackingMode.trackAll;
         if (cm) { reply = cm.reply(`✖ Rejected. ${baseWord()} wording put back (tracked change).${over}${why}`); cm.resolved = true; }
         if (f.b && c) {
-          // Changed clause: put back only the paragraphs that differ from OMV's text.
+          // Changed clause: put back only the paragraphs that differ from the template.
           rewriteBody(paras, c, f.b.paras);
         } else if (!f.b && c) {
           // Clause the supplier added: take it out.
           clauseRange(paras, c).delete();
         } else if (f.b && !c) {
-          // Clause the supplier deleted: put it back before the next OMV clause that is still there.
+          // Clause the supplier deleted: put it back before the next template clause that is still there.
           const pos = used.base.indexOf(f.b);
           const next = used.base.slice(pos + 1).map((s) => locate(cp, s)).find(Boolean);
           const put = (t) => next ? paras.items[next.headIdx].insertParagraph(t, "Before") : ctx.document.body.insertParagraph(t, "End");
@@ -679,7 +679,7 @@
   }
 
   // ---------------- the changes tab ----------------
-  // Word-by-word difference: deleted OMV words struck through, supplier's words underlined.
+  // Word-by-word difference: deleted template words struck through, supplier's words underlined.
   function diffHtml(f) {
     if (!f.b) return `<ins>${esc(f.c.body)}</ins>`;
     if (!f.c) return `<del>${esc(f.b.body)}</del>`;
@@ -705,9 +705,9 @@
     if (!f.b) return `adds a new clause "${f.head}"`;
     if (!f.c) return `deletes clause ${f.b.num} (${f.head})`;
     const d = CG.sentenceDiff(f.b.paras, f.c.paras);
-    if (!d.omv.length) return `adds "${d.supplier.join(" ")}"`;
-    if (!d.supplier.length) return `deletes "${d.omv.join(" ")}"`;
-    return `changes "${d.omv.join(" ")}" to "${d.supplier.join(" ")}"`;
+    if (!d.std.length) return `adds "${d.supplier.join(" ")}"`;
+    if (!d.supplier.length) return `deletes "${d.std.join(" ")}"`;
+    return `changes "${d.std.join(" ")}" to "${d.supplier.join(" ")}"`;
   }
 
   function showResult() {
@@ -719,7 +719,7 @@
     R.findings.forEach((f) => cnt[f.a]++);
     const moved = R.same.filter((s) => s.b.num !== s.c.num).map((s) => `${s.b.head} moved from ${s.b.num} to ${s.c.num}`);
 
-    const what = used.kind === "upload" ? "the previous round" : "the OMV template";
+    const what = used.kind === "upload" ? "the previous round" : "the template";
     let h = `<div class="summary"><b>${n ? `${n} change${n > 1 ? "s" : ""} from ${what}` : `No changes from ${what}`}</b>`;
     h += `<div class="cmp">Compared with: ${esc(used.name)}${used.auto ? ` <span class="muted">(detected, ${Math.round(used.m.share * used.m.avg * 100)}% match)</span>` : ""}</div>`;
     if (n) {
@@ -742,13 +742,13 @@
       if (f.word && f.word !== "ok") h += `<div class="wordnote ${f.word}">${esc(WORD_NOTE[f.word])}</div>`;
       h += `<div class="w">${esc(f.why)}</div>`;
       h += `<div class="links">`;
-      if (!f.cosmetic) h += `<details><summary>Show the change</summary><div class="diff">${diffHtml(f)}</div><div class="legend"><del>${f.label === "Previous round" ? "previous round" : "OMV"} wording removed</del> <ins>supplier's wording</ins></div></details>`;
+      if (!f.cosmetic) h += `<details><summary>Show the change</summary><div class="diff">${diffHtml(f)}</div><div class="legend"><del>${f.label === "Previous round" ? "previous round" : "template"} wording removed</del> <ins>supplier's wording</ins></div></details>`;
       if (f.rule) h += `<a href="#" class="rulelink" data-id="${f.rule.id}">Rule ${esc(f.rule.id)} ▾</a>`;
       h += `</div>`;
       if (f.rule) {
         const r = f.rule;
         h += `<div class="rulepop" hidden><button class="x" title="Close">×</button><div class="rid">${esc(r.id)} <span>· ${esc(r.source.replace("OMV GPC Jan 2026, ", ""))}</span> <span class="kind ${r.kind}">${r.kind === "hard" ? "Hard check" : "Playbook"}</span></div>`;
-        h += `<div class="rstd"><b>OMV position:</b> ${esc(r.standard)}</div><ul>` + CG.OUTCOMES[r.id].map((o) => `<li>${esc(o)}</li>`).join("") + `</ul>`;
+        h += `<div class="rstd"><b>Standard position:</b> ${esc(r.standard)}</div><ul>` + CG.OUTCOMES[r.id].map((o) => `<li>${esc(o)}</li>`).join("") + `</ul>`;
         h += `<div class="popacts"><a href="${ruleChangeMail(r)}" class="sugg" data-id="${r.id}" target="_blank" rel="noopener">✎ Suggest a change to this rule</a><a href="#" class="tobook" data-id="${r.id}">Open in Rulebook ›</a></div></div>`;
       }
 
@@ -766,7 +766,7 @@
           h += `<div class="form" data-i="${i}"><div class="ft">Propose a rule</div>
             <label>When the supplier…<textarea class="p-when" rows="3">${esc(changeSummary(f))}</textarea></label>
             <label>ContractGuard should suggest<input class="p-should" value="${esc(should)}"></label>
-            <label>Because<textarea class="p-because" rows="2" placeholder="Why this is OMV's position">${esc(d.note || "")}</textarea></label>
+            <label>Because<textarea class="p-because" rows="2" placeholder="Why this is the standard position">${esc(d.note || "")}</textarea></label>
             <div class="fbtns"><a class="mini send" href="#" target="_blank" rel="noopener">Send to Legal Ops</a><button class="undo cancel">Cancel</button></div></div>`;
         }
       } else if (pending && pending.i === i) {

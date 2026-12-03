@@ -47,7 +47,7 @@ The add-in is hosted with GitHub Pages at https://anabeldautovic.github.io/contr
 - `supplier-tough-round.docx`: 12 realistic changes, including a liability cap hidden in the insurance clause
 - `supplier-nov2025-based.docx`: based on the older November 2025 template
 - `supplier-own-terms.docx`: the supplier's own terms, not based on the template (ContractGuard stops)
-- `round1-omv-sent.docx` + `round2-supplier.docx`: upload round 1 to compare round 2 with it
-- `omv-template.docx`: the unchanged template
+- `round1-sent.docx` + `round2-supplier.docx`: upload round 1 to compare round 2 with it
+- `template.docx`: the unchanged template
 
 Works in Word on the web. No build step: it's a static site.

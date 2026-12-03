@@ -1,8 +1,8 @@
-// The template library: OMV's approved contract templates. ContractGuard picks the closest one.
-// Word-for-word copies of the public versions on omv.com, used for practice only.
+// The template library: the approved contract templates. ContractGuard picks the closest one.
+// Word-for-word copies of the public versions on omv.com.
 // The first one is the current version; the rulebook is written for it.
 (function (root) {
-  root.OMV_TEMPLATES = [
+  root.CG_TEMPLATES = [
  {
   "id": "gpc-2026-01",
   "name": "OMV General Conditions of Purchase (Austrian law, January 2026)",

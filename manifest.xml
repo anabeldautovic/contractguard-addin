@@ -9,7 +9,7 @@
   <ProviderName>ContractGuard prototype</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="ContractGuard"/>
-  <Description DefaultValue="Checks a supplier's returned contract against the OMV standard and adds a comment to each change. Practice prototype."/>
+  <Description DefaultValue="Checks a supplier's returned contract against the standard template and adds a comment to each change."/>
   <IconUrl DefaultValue="https://anabeldautovic.github.io/contractguard-addin/assets/icon-32.png"/>
   <HighResolutionIconUrl DefaultValue="https://anabeldautovic.github.io/contractguard-addin/assets/icon-80.png"/>
   <SupportUrl DefaultValue="https://anabeldautovic.github.io/contractguard-addin/taskpane.html?v=4"/>
@@ -79,7 +79,7 @@
         <bt:String id="Button.Label" DefaultValue="Review with ContractGuard"/>
       </bt:ShortStrings>
       <bt:LongStrings>
-        <bt:String id="Button.Tooltip" DefaultValue="Compare this contract with the OMV standard and add a comment to each change."/>
+        <bt:String id="Button.Tooltip" DefaultValue="Compare this contract with the standard template and add a comment to each change."/>
       </bt:LongStrings>
     </Resources>
   </VersionOverrides>
